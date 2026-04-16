@@ -7,13 +7,19 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "tsc && node dist/index.js"
+    "dev": "tsc && node dist/index.js",
+    "bundle": "npx esbuild dist/index.js --bundle --platform=node --format=cjs --outfile=bundle.js",
+    "sea": "npm run build && npm run bundle && node --experimental-sea-config=sea-config.json",
+    "make": "node -e \"require('fs').copyFileSync(process.execPath, 'mailbox.exe')\"",
+    "inject": "npx postject mailbox.exe NODE_SEA_BLOB sea-prep.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2",
+    "compile": "npm run sea && npm run make && npm run inject"
   },
   "dependencies": {
     "commander": "^12.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.39",
+    "esbuild": "^0.28.0",
     "typescript": "^5.0.0"
   }
 }
