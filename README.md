@@ -14,14 +14,14 @@ A Node.js + TypeScript CLI application implementing authenticated encryption usi
 
 ### Prerequisites
 
-- Node.js 16+ (for crypto module)
+- Node.js 22
 - npm
 
 ### Installation
 
 ```bash
 npm install
-npm run build
+npm run compile
 ```
 
 ## Directory Structure
@@ -52,18 +52,20 @@ mailbox/
 Create a new user with RSA-4096 keypairs:
 
 ```bash
-npm start register <username>
+./mailbox register <username>
 ```
 
 This generates two 4096-bit RSA keypairs:
+
 - **Encryption keypair**: For RSA-OAEP encryption
 - **Signing keypair**: For RSA-PSS signatures
 
 **Example:**
+
 ```bash
-npm start register alice
-npm start register bob
-npm start register charlie
+./mailbox register alice
+./mailbox register bob
+./mailbox register charlie
 ```
 
 ### Send a Message
@@ -71,22 +73,25 @@ npm start register charlie
 Send an encrypted and signed message:
 
 ```bash
-npm start send <from> <to> <message>
+./mailbox send <from> <to> <message>
 ```
 
 The message is:
+
 1. Encrypted with the recipient's RSA-OAEP public key (using hybrid AES-256-GCM encryption)
 2. Signed with the sender's RSA-PSS private key
 3. Stored in both sender's `sent/` and recipient's `received/` folders
 
 **Constraints:**
+
 - Message must be ≤ 140 ASCII characters
 - Both sender and recipient must be registered
 
 **Example:**
+
 ```bash
-npm start send alice bob "Hello Bob!"
-npm start send bob charlie "Hi Charlie, message from Bob"
+./mailbox send alice bob "Hello Bob!"
+./mailbox send bob charlie "Hi Charlie, message from Bob"
 ```
 
 ### Verify a Message
@@ -94,22 +99,24 @@ npm start send bob charlie "Hi Charlie, message from Bob"
 Verify the signature on a received message:
 
 ```bash
-npm start verify <username> <message_folder>
+./mailbox verify <username> <message_folder>
 ```
 
 This retrieves the sender's public signing key from the directory and verifies the signature.
 
 **Output:**
+
 - ✅ Signature valid
 - ❌ Signature invalid — message may have been tampered with
 
 **Example:**
+
 ```bash
 # First, list received messages
 ls bob/received/
 
 # Then verify
-npm start verify bob 1776332015249fromalice
+./mailbox verify bob 1776332015249fromalice
 ```
 
 ### Decrypt a Message
@@ -117,17 +124,19 @@ npm start verify bob 1776332015249fromalice
 Verify and decrypt a received message:
 
 ```bash
-npm start decrypt <username> <message_folder>
+./mailbox decrypt <username> <message_folder>
 ```
 
 This command:
+
 1. Verifies the signature (aborts if verification fails)
 2. Decrypts the message with the recipient's private key
 3. Writes the plaintext to `decrypted.txt`
 
 **Example:**
+
 ```bash
-npm start decrypt bob 1776332015249fromalice
+./mailbox decrypt bob 1776332015249fromalice
 cat bob/received/1776332015249fromalice/decrypted.txt
 ```
 
@@ -138,12 +147,13 @@ Here's a complete workflow showing three users:
 ### Step 1: Register Users
 
 ```bash
-npm start register alice
-npm start register bob
-npm start register charlie
+./mailbox register alice
+./mailbox register bob
+./mailbox register charlie
 ```
 
 Output:
+
 ```
 ✅ User 'alice' registered successfully
 ✅ User 'bob' registered successfully
@@ -153,10 +163,11 @@ Output:
 ### Step 2: Alice Sends to Bob
 
 ```bash
-npm start send alice bob "Hey Bob, this is Alice!"
+./mailbox send alice bob "Hey Bob, this is Alice!"
 ```
 
 Output:
+
 ```
 ✅ Message sent from 'alice' to 'bob'
 ```
@@ -168,6 +179,7 @@ ls bob/received/
 ```
 
 Output:
+
 ```
 1776332015249fromalice/
 ```
@@ -175,10 +187,11 @@ Output:
 ### Step 4: Bob Verifies the Signature
 
 ```bash
-npm start verify bob 1776332015249fromalice
+./mailbox verify bob 1776332015249fromalice
 ```
 
 Output:
+
 ```
 ✅ Signature valid
 ```
@@ -186,10 +199,11 @@ Output:
 ### Step 5: Bob Decrypts the Message
 
 ```bash
-npm start decrypt bob 1776332015249fromalice
+./mailbox decrypt bob 1776332015249fromalice
 ```
 
 Output:
+
 ```
 ✅ Signature valid
 ✅ Message decrypted successfully
@@ -202,6 +216,7 @@ cat bob/received/1776332015249fromalice/decrypted.txt
 ```
 
 Output:
+
 ```
 Hey Bob, this is Alice!
 ```
@@ -240,17 +255,6 @@ This shows messages Bob has sent to others, with both ciphertext and plaintext s
 - **Private keys**: Stored in PEM format in user's `config.json` (never shared)
 - **Public keys**: Registered in global `directory/registry.json`
 
-## Error Handling
-
-| Error | Cause | Example |
-|-------|-------|---------|
-| `Message too long (max 140 characters)` | Message exceeds limit | Sending a 150-char message |
-| `User '<name>' is not registered` | Recipient not found in directory | Sending to unregistered user |
-| `User '<name>' has no local config — run register first` | Local config missing | No `config.json` in user directory |
-| `Signature invalid — message may have been tampered with` | Signature verification failed | Modified ciphertext |
-| `This message was not encrypted for '<username>'` | Decryption fails (wrong key) | Wrong user decrypting message |
-| `Message folder '<path>' does not exist` | Message folder not found | Typo in message folder name |
-
 ## Project Structure
 
 ```
@@ -272,22 +276,15 @@ npm install
 npm run build
 
 # Run commands
-npm start register alice
-npm start send alice bob "Hello"
-npm start verify bob 1776332015249fromalice
-npm start decrypt bob 1776332015249fromalice
+./mailbox register alice
+./mailbox send alice bob "Hello"
+./mailbox verify bob 1776332015249fromalice
+./mailbox decrypt bob 1776332015249fromalice
 ```
-
-## Security Notes
-
-1. **Private keys are local-only**: Private keys are stored in each user's `config.json` and never transmitted
-2. **Sign-then-verify**: Messages are always verified before decryption to detect tampering
-3. **Hybrid encryption**: AES-256-GCM provides authenticated encryption, RSA-OAEP handles key exchange
-4. **No key reuse**: Each user has separate keypairs for encryption and signing
 
 ## Implementation Details
 
-The application uses Node.js built-in `crypto` module exclusively—no external cryptographic libraries.
+The application uses Node.js built-in `crypto` module.
 
 ### Message Format
 
