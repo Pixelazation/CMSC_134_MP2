@@ -1,11 +1,11 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 import {
   decryptMessage,
   verifySignature,
   deserializeEncryptedMessage,
-} from './crypto.js';
-import { loadUserConfig, loadPublicKeys } from './keygen.js';
+} from "./crypto.js";
+import { loadUserConfig, loadPublicKeys } from "./keygen.js";
 
 /**
  * Extract sender name from message folder name
@@ -25,14 +25,14 @@ function extractSenderFromFolder(folderName: string): string {
 export function verifyMessage(
   username: string,
   messageFolderPath: string,
-  basePath: string
+  basePath: string,
 ): boolean {
   if (!fs.existsSync(messageFolderPath)) {
     throw new Error(`Message folder '${messageFolderPath}' does not exist`);
   }
 
-  const ciphertextPath = path.join(messageFolderPath, 'ciphertext.bin');
-  const signaturePath = path.join(messageFolderPath, 'signature.bin');
+  const ciphertextPath = path.join(messageFolderPath, "ciphertext.bin");
+  const signaturePath = path.join(messageFolderPath, "signature.bin");
 
   if (!fs.existsSync(ciphertextPath) || !fs.existsSync(signaturePath)) {
     throw new Error(`Message folder '${messageFolderPath}' does not exist`);
@@ -54,9 +54,9 @@ export function verifyMessage(
   const isValid = verifySignature(ciphertext, signature, senderKeys.signPubKey);
 
   if (isValid) {
-    console.log('✅ Signature valid');
+    console.log("✅ Signature valid");
   } else {
-    console.log('❌ Signature invalid — message may have been tampered with');
+    console.log("❌ Signature invalid — message may have been tampered with");
   }
 
   return isValid;
@@ -68,13 +68,13 @@ export function verifyMessage(
 export function decryptMessageFile(
   username: string,
   messageFolderPath: string,
-  basePath: string
+  basePath: string,
 ): void {
   if (!fs.existsSync(messageFolderPath)) {
     throw new Error(`Message folder '${messageFolderPath}' does not exist`);
   }
 
-  const ciphertextPath = path.join(messageFolderPath, 'ciphertext.bin');
+  const ciphertextPath = path.join(messageFolderPath, "ciphertext.bin");
 
   if (!fs.existsSync(ciphertextPath)) {
     throw new Error(`Message folder '${messageFolderPath}' does not exist`);
@@ -84,9 +84,7 @@ export function decryptMessageFile(
   const isValid = verifyMessage(username, messageFolderPath, basePath);
 
   if (!isValid) {
-    throw new Error(
-      'Signature invalid — message may have been tampered with'
-    );
+    throw new Error("Signature invalid — message may have been tampered with");
   }
 
   // Load encrypted message
@@ -106,7 +104,7 @@ export function decryptMessageFile(
   }
 
   // Write decrypted message
-  fs.writeFileSync(path.join(messageFolderPath, 'decrypted.txt'), plaintext);
+  fs.writeFileSync(path.join(messageFolderPath, "decrypted.txt"), plaintext);
 
-  console.log('✅ Message decrypted successfully');
+  console.log("✅ Message decrypted successfully");
 }

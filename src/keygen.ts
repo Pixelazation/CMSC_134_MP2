@@ -1,9 +1,6 @@
-import fs from 'fs';
-import path from 'path';
-import {
-  generateEncryptionKeyPair,
-  generateSigningKeyPair,
-} from './crypto.js';
+import fs from "fs";
+import path from "path";
+import { generateEncryptionKeyPair, generateSigningKeyPair } from "./crypto.js";
 
 export interface UserConfig {
   encPrivKey: string;
@@ -17,19 +14,19 @@ export interface UserConfig {
 export function registerUser(
   username: string,
   basePath: string,
-  directoryPath: string
+  directoryPath: string,
 ): void {
   const userDir = path.join(basePath, username);
 
   // Check if user already exists
-  if (fs.existsSync(path.join(userDir, 'config.json'))) {
+  if (fs.existsSync(path.join(userDir, "config.json"))) {
     throw new Error(`User '${username}' is already registered`);
   }
 
   // Create user directory structure
   fs.mkdirSync(userDir, { recursive: true });
-  fs.mkdirSync(path.join(userDir, 'sent'), { recursive: true });
-  fs.mkdirSync(path.join(userDir, 'received'), { recursive: true });
+  fs.mkdirSync(path.join(userDir, "sent"), { recursive: true });
+  fs.mkdirSync(path.join(userDir, "received"), { recursive: true });
 
   // Generate keypairs
   const encKeyPair = generateEncryptionKeyPair();
@@ -43,8 +40,8 @@ export function registerUser(
   };
 
   fs.writeFileSync(
-    path.join(userDir, 'config.json'),
-    JSON.stringify(config, null, 2)
+    path.join(userDir, "config.json"),
+    JSON.stringify(config, null, 2),
   );
 
   // Register public keys in directory
@@ -52,7 +49,7 @@ export function registerUser(
     username,
     encKeyPair.publicKey,
     signKeyPair.publicKey,
-    directoryPath
+    directoryPath,
   );
 
   console.log(`✅ User '${username}' registered successfully`);
@@ -65,16 +62,16 @@ export function registerPublicKeys(
   username: string,
   encPubKey: string,
   signPubKey: string,
-  directoryPath: string
+  directoryPath: string,
 ): void {
   // Ensure directory exists
   fs.mkdirSync(directoryPath, { recursive: true });
 
-  const registryPath = path.join(directoryPath, 'registry.json');
+  const registryPath = path.join(directoryPath, "registry.json");
   let registry: Record<string, any> = {};
 
   if (fs.existsSync(registryPath)) {
-    const content = fs.readFileSync(registryPath, 'utf-8');
+    const content = fs.readFileSync(registryPath, "utf-8");
     registry = JSON.parse(content);
   }
 
@@ -89,17 +86,16 @@ export function registerPublicKeys(
 /**
  * Load user config from disk
  */
-export function loadUserConfig(
-  username: string,
-  basePath: string
-): UserConfig {
-  const configPath = path.join(basePath, username, 'config.json');
+export function loadUserConfig(username: string, basePath: string): UserConfig {
+  const configPath = path.join(basePath, username, "config.json");
 
   if (!fs.existsSync(configPath)) {
-    throw new Error(`User '${username}' has no local config — run register first`);
+    throw new Error(
+      `User '${username}' has no local config — run register first`,
+    );
   }
 
-  const content = fs.readFileSync(configPath, 'utf-8');
+  const content = fs.readFileSync(configPath, "utf-8");
   return JSON.parse(content) as UserConfig;
 }
 
@@ -108,15 +104,15 @@ export function loadUserConfig(
  */
 export function loadPublicKeys(
   username: string,
-  directoryPath: string
+  directoryPath: string,
 ): { encPubKey: string; signPubKey: string } {
-  const registryPath = path.join(directoryPath, 'registry.json');
+  const registryPath = path.join(directoryPath, "registry.json");
 
   if (!fs.existsSync(registryPath)) {
     throw new Error(`User '${username}' is not registered`);
   }
 
-  const content = fs.readFileSync(registryPath, 'utf-8');
+  const content = fs.readFileSync(registryPath, "utf-8");
   const registry = JSON.parse(content) as Record<string, any>;
 
   if (!registry[username]) {

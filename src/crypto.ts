@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+import crypto from "crypto";
 
 export interface KeyPair {
   publicKey: string;
@@ -16,15 +16,15 @@ export interface EncryptedMessage {
  * Generate RSA-4096 keypair for encryption (RSA-OAEP, SHA-256)
  */
 export function generateEncryptionKeyPair(): KeyPair {
-  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", {
     modulusLength: 4096,
     publicKeyEncoding: {
-      type: 'spki',
-      format: 'pem',
+      type: "spki",
+      format: "pem",
     },
     privateKeyEncoding: {
-      type: 'pkcs8',
-      format: 'pem',
+      type: "pkcs8",
+      format: "pem",
     },
   });
 
@@ -38,15 +38,15 @@ export function generateEncryptionKeyPair(): KeyPair {
  * Generate RSA-4096 keypair for signing (RSA-PSS, SHA-256)
  */
 export function generateSigningKeyPair(): KeyPair {
-  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", {
     modulusLength: 4096,
     publicKeyEncoding: {
-      type: 'spki',
-      format: 'pem',
+      type: "spki",
+      format: "pem",
     },
     privateKeyEncoding: {
-      type: 'pkcs8',
-      format: 'pem',
+      type: "pkcs8",
+      format: "pem",
     },
   });
 
@@ -62,16 +62,16 @@ export function generateSigningKeyPair(): KeyPair {
  */
 export function encryptMessage(
   message: string,
-  recipientEncPubKey: string
+  recipientEncPubKey: string,
 ): EncryptedMessage {
   // Generate random AES-256 key and IV
   const aesKey = crypto.randomBytes(32);
   const iv = crypto.randomBytes(16);
 
   // Encrypt message with AES-256-GCM
-  const cipher = crypto.createCipheriv('aes-256-gcm', aesKey, iv);
+  const cipher = crypto.createCipheriv("aes-256-gcm", aesKey, iv);
   const ciphertext = Buffer.concat([
-    cipher.update(message, 'utf-8'),
+    cipher.update(message, "utf-8"),
     cipher.final(),
   ]);
   const authTag = cipher.getAuthTag();
@@ -79,16 +79,16 @@ export function encryptMessage(
   // Encrypt AES key with RSA-OAEP
   const publicKey = crypto.createPublicKey({
     key: recipientEncPubKey,
-    format: 'pem',
+    format: "pem",
   });
 
   const encryptedAesKey = crypto.publicEncrypt(
     {
       key: publicKey,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
-      oaepHash: 'sha256',
+      oaepHash: "sha256",
     },
-    aesKey
+    aesKey,
   );
 
   return {
@@ -105,11 +105,11 @@ export function encryptMessage(
  */
 export function decryptMessage(
   encrypted: EncryptedMessage,
-  recipientEncPrivKey: string
+  recipientEncPrivKey: string,
 ): string {
   const privateKey = crypto.createPrivateKey({
     key: recipientEncPrivKey,
-    format: 'pem',
+    format: "pem",
   });
 
   // Decrypt AES key with RSA-OAEP
@@ -117,13 +117,13 @@ export function decryptMessage(
     {
       key: privateKey,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
-      oaepHash: 'sha256',
+      oaepHash: "sha256",
     },
-    encrypted.encryptedAesKey
+    encrypted.encryptedAesKey,
   );
 
   // Decrypt ciphertext with AES-256-GCM
-  const decipher = crypto.createDecipheriv('aes-256-gcm', aesKey, encrypted.iv);
+  const decipher = crypto.createDecipheriv("aes-256-gcm", aesKey, encrypted.iv);
   decipher.setAuthTag(encrypted.authTag);
 
   const plaintext = Buffer.concat([
@@ -131,7 +131,7 @@ export function decryptMessage(
     decipher.final(),
   ]);
 
-  return plaintext.toString('utf-8');
+  return plaintext.toString("utf-8");
 }
 
 /**
@@ -140,10 +140,10 @@ export function decryptMessage(
 export function signData(data: Buffer, senderSignPrivKey: string): Buffer {
   const privateKey = crypto.createPrivateKey({
     key: senderSignPrivKey,
-    format: 'pem',
+    format: "pem",
   });
 
-  const sign = crypto.createSign('RSA-SHA256');
+  const sign = crypto.createSign("RSA-SHA256");
   sign.update(data);
   return sign.sign(privateKey as any);
 }
@@ -154,14 +154,14 @@ export function signData(data: Buffer, senderSignPrivKey: string): Buffer {
 export function verifySignature(
   data: Buffer,
   signature: Buffer,
-  senderSignPubKey: string
+  senderSignPubKey: string,
 ): boolean {
   const publicKey = crypto.createPublicKey({
     key: senderSignPubKey,
-    format: 'pem',
+    format: "pem",
   });
 
-  const verify = crypto.createVerify('RSA-SHA256');
+  const verify = crypto.createVerify("RSA-SHA256");
   verify.update(data);
   return verify.verify(publicKey as any, signature);
 }

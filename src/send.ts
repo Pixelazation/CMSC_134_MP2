@@ -1,11 +1,11 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 import {
   encryptMessage,
   signData,
   serializeEncryptedMessage,
-} from './crypto.js';
-import { loadUserConfig, loadPublicKeys } from './keygen.js';
+} from "./crypto.js";
+import { loadUserConfig, loadPublicKeys } from "./keygen.js";
 
 export const MAX_MESSAGE_LENGTH = 140;
 
@@ -16,7 +16,7 @@ export function sendMessage(
   sender: string,
   recipient: string,
   message: string,
-  basePath: string
+  basePath: string,
 ): void {
   // Validate message length
   if (message.length > MAX_MESSAGE_LENGTH) {
@@ -43,29 +43,27 @@ export function sendMessage(
   const receivedDir = path.join(
     basePath,
     recipient,
-    'received',
-    `${timestamp}from${sender}`
+    "received",
+    `${timestamp}from${sender}`,
   );
   fs.mkdirSync(receivedDir, { recursive: true });
 
   // Write ciphertext and signature to recipient's folder
-  fs.writeFileSync(path.join(receivedDir, 'ciphertext.bin'), ciphertextBinary);
-  fs.writeFileSync(path.join(receivedDir, 'signature.bin'), signature);
+  fs.writeFileSync(path.join(receivedDir, "ciphertext.bin"), ciphertextBinary);
+  fs.writeFileSync(path.join(receivedDir, "signature.bin"), signature);
 
   // Create sender's sent message directory
   const sentDir = path.join(
     basePath,
     sender,
-    'sent',
-    `${timestamp}to${recipient}`
+    "sent",
+    `${timestamp}to${recipient}`,
   );
   fs.mkdirSync(sentDir, { recursive: true });
 
   // Write ciphertext and plaintext to sender's folder
-  fs.writeFileSync(path.join(sentDir, 'ciphertext.bin'), ciphertextBinary);
-  fs.writeFileSync(path.join(sentDir, 'plaintext.txt'), message);
+  fs.writeFileSync(path.join(sentDir, "ciphertext.bin"), ciphertextBinary);
+  fs.writeFileSync(path.join(sentDir, "plaintext.txt"), message);
 
-  console.log(
-    `✅ Message sent from '${sender}' to '${recipient}'`
-  );
+  console.log(`✅ Message sent from '${sender}' to '${recipient}'`);
 }
