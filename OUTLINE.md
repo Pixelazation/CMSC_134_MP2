@@ -400,24 +400,7 @@ U3/received/<timestamp_A>fromU2/
 
 ---
 
-## 7. Error Reference
-
-This table documents all error conditions and their triggers:
-
-| Error Message                                                | Trigger                                                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `User '<username>' is already registered`                    | `register` called for a user whose `config.json` already exists                                              |
-| `Message too long (max 140 characters)`                      | `send` invoked with message exceeding 140 ASCII characters                                                   |
-| `User '<username>' has no local config — run register first` | `send` or `decrypt` called with sender/recipient not registered locally                                      |
-| `User '<username>' is not registered`                        | Recipient/sender not in `directory/registry.json`                                                            |
-| `Message folder '<path>' does not exist`                     | `verify`/`decrypt` called with a message folder that doesn't exist or lacks `ciphertext.bin`/`signature.bin` |
-| `Signature invalid — message may have been tampered with`    | `verify` detects signature mismatch or `decrypt` finds signature invalid and exits with code 1               |
-| `This message was not encrypted for '<username>'`            | `decrypt` called by a user who is not the intended recipient (RSA decryption fails)                          |
-| `Invalid message folder name: <name>`                        | Message folder name does not match the pattern `<timestamp>from<sender>`                                     |
-
----
-
-## 8. Cryptographic Libraries Used
+## 7. Cryptographic Libraries Used
 
 **Primary Library:**
 
@@ -435,5 +418,3 @@ This table documents all error conditions and their triggers:
 **Third-Party Cryptographic Libraries:**
 
 - **None** — All cryptographic operations use only the Node.js built-in `crypto` module
-
-This design ensures the application has a minimal attack surface and relies on well-audited, industry-standard cryptographic implementations provided by the Node.js runtime.
